@@ -7,6 +7,7 @@ export interface RegisteredFunctionDefinition {
     description: string
     isRetryable: boolean
     inputSchema: Record<string, unknown>
+    outputSchema?: Record<string, unknown>
 }
 
 /**
@@ -57,17 +58,15 @@ export interface ResultPayload {
 
 /** Options passed to {@link Connection.register}. */
 export interface RegisterFunctionOptions<TInput extends z.ZodType> {
-    /** Human-readable description shown to the AI agent. */
+    /** Human-readable description used when selecting this function. */
     description: string
     /** Zod schema that validates incoming arguments. */
     input: TInput
+    /** Optional schema used to validate and describe the handler result. */
+    output?: z.ZodType
     /** The function implementation. Receives validated input and invocation context. */
     handler: (args: z.infer<TInput>, ctx: InvocationContext) => Promise<unknown>
-    /**
-     * When false, the platform will not retry this function on failure.
-     * Set to false for non-idempotent operations like charging a card or sending an email.
-     * Default: true.
-     */
+    /** Failure-handling hint; does not repeat a failed call. */
     isRetryable?: boolean
 }
 
@@ -90,5 +89,7 @@ export interface ConnectionFunction {
     isRetryable: boolean
     inputSchema: z.ZodType
     inputJsonSchema: Record<string, unknown>
+    outputSchema?: z.ZodType
+    outputJsonSchema?: Record<string, unknown>
     handler: (args: unknown, ctx: InvocationContext) => Promise<unknown>
 }

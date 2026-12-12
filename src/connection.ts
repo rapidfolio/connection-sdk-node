@@ -13,6 +13,7 @@ import type {
     ResultPayload,
 } from './types.js'
 
+import { ConnectionHandlerError } from './errors.js'
 import { RapidHttpClient, TokenRevokedError } from './http-client.js'
 import { SDK_VERSION } from './version.js'
 
@@ -47,6 +48,8 @@ export interface ConnectionOptions {
      * Default: auto-generated UUID, or read from `RAPID_WORKER_ID` environment variable.
      */
     workerId?: string
+    /** Lock registered function contracts after first use. A changed contract requires a new name. */
+    immutableContracts?: boolean
     logger?: ConnectionLogger
 }
 
@@ -57,12 +60,22 @@ export class Connection {
     private readonly retryDelayMs: number
     private readonly maxConcurrency: number
     private readonly workerId: string
+    private readonly immutableContracts: boolean
     private readonly log: ConnectionLogger
 
     private running = false
+    private lastSuccessfulPollAt = 0
     private readonly inflight = new Set<Promise<void>>()
     private pollAbort = new AbortController()
     private pollLoopPromise: Promise<void> | null = null
+
+    get isRunning(): boolean {
+        return this.running
+    }
+
+    get isReady(): boolean {
+        return this.running && (this.inflight.size > 0 || Date.now() - this.lastSuccessfulPollAt < 60_000)
+    }
 
     constructor(options: ConnectionOptions = {}) {
         this.token = options.token
@@ -74,6 +87,7 @@ export class Connection {
         this.retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS
         this.maxConcurrency = options.maxConcurrency ?? DEFAULT_MAX_CONCURRENCY
         this.workerId = options.workerId ?? process.env.RAPID_WORKER_ID ?? randomUUID()
+        this.immutableContracts = options.immutableContracts ?? false
         this.log = options.logger ?? {
             info: (msg, meta) => console.info(msg, meta ?? ''),
             warn: (msg, meta) => console.warn(msg, meta ?? ''),
@@ -113,7 +127,9 @@ export class Connection {
             description: options.description,
             isRetryable: options.isRetryable ?? true,
             inputSchema: options.input,
-            inputJsonSchema: z.toJSONSchema(options.input) as Record<string, unknown>,
+            inputJsonSchema: z.toJSONSchema(options.input),
+            outputSchema: options.output,
+            outputJsonSchema: options.output ? z.toJSONSchema(options.output) : undefined,
             handler: options.handler as (args: unknown, ctx: InvocationContext) => Promise<unknown>,
         })
 
@@ -137,10 +153,11 @@ export class Connection {
         }
 
         const environment = parseTokenEnvironment(token)
-        const client = new RapidHttpClient(this.baseUrl, token, SDK_VERSION, this.workerId)
+        const client = new RapidHttpClient(this.baseUrl, token, SDK_VERSION, this.workerId, this.immutableContracts)
 
         await client.registerFunctions(this.buildFunctionDefinitions())
 
+        this.lastSuccessfulPollAt = 0
         this.running = true
         this.pollAbort = new AbortController()
         this.log.info('Connection started', {
@@ -192,7 +209,8 @@ export class Connection {
                     procedureVersion: null,
                     heartbeat: async () => undefined,
                 }
-                return fn.handler(parsed, ctx)
+                const result = await fn.handler(parsed, ctx)
+                return fn.outputSchema ? fn.outputSchema.parse(result) : result
             },
         }
     }
@@ -205,6 +223,7 @@ export class Connection {
             description: fn.description,
             isRetryable: fn.isRetryable,
             inputSchema: fn.inputJsonSchema,
+            ...(fn.outputJsonSchema ? { outputSchema: fn.outputJsonSchema } : {}),
         }))
     }
 
@@ -276,7 +295,10 @@ export class Connection {
                 resolve()
                 return
             }
-            const timer = setTimeout(resolve, ms)
+            const timer = setTimeout(() => {
+                this.pollAbort.signal.removeEventListener('abort', onAbort)
+                resolve()
+            }, ms)
             const onAbort = () => { clearTimeout(timer); resolve() }
             this.pollAbort.signal.addEventListener('abort', onAbort, { once: true })
         })
@@ -285,6 +307,7 @@ export class Connection {
     private async pollOnce(client: RapidHttpClient): Promise<boolean> {
         const availableSlots = this.maxConcurrency - this.inflight.size
         const { invocations, queueDepth } = await client.poll(this.pollAbort.signal, availableSlots)
+        this.lastSuccessfulPollAt = Date.now()
         if (invocations.length > 0) {
             this.log.debug('Poll returned work', {
                 count: invocations.length,
@@ -333,7 +356,8 @@ export class Connection {
                     })
                 }),
             }
-            const data = await fn.handler(args, ctx)
+            const result = await fn.handler(args, ctx)
+            const data = fn.outputSchema ? fn.outputSchema.parse(result) : result
 
             return { invocationId: task.id, success: true, data }
         } catch (error) {
@@ -341,7 +365,7 @@ export class Connection {
                 invocationId: task.id,
                 success: false,
                 error: {
-                    code: 'EXECUTION_ERROR',
+                    code: error instanceof ConnectionHandlerError ? error.code : 'EXECUTION_ERROR',
                     message: error instanceof Error ? error.message : String(error),
                 },
             }

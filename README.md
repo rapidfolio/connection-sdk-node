@@ -8,6 +8,8 @@ Node.js SDK for exposing functions from your internal systems to Rapidfolio proc
 npm install @rapidfolio/connection-sdk-node
 ```
 
+The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes. For a configured internal HTTP API connection, use the separate Private Connection Bridge.
+
 ## Quick start
 
 1. Create a **Private Connection** in the Rapidfolio dashboard. A token is generated for you.
@@ -84,6 +86,7 @@ await connect(functions, {
   baseUrl?: string        // Default: RAPID_API_URL env var or https://run.rapidfolio.com
   retryDelayMs?: number   // Delay before re-polling after an idle or error cycle. Default: 3000
   maxConcurrency?: number // Max concurrent handler invocations. Default: 10
+  immutableContracts?: boolean // Reject changes to registered function contracts. Default: false
   workerId?: string       // Stable worker ID, e.g. pod name. Default: RAPID_WORKER_ID env var or random UUID
   logger?: ConnectionLogger
 })
@@ -93,9 +96,10 @@ await connect(functions, {
 
 ```typescript
 {
-  description: string       // What the AI agent sees when deciding how to call this function
-  input: z.ZodObject        // Zod schema; input is validated at runtime
-  isRetryable?: boolean     // Set to false for non-idempotent operations. Default: true
+  description: string       // Description used when selecting this function
+  input: z.ZodType          // Zod schema; input is validated at runtime
+  output?: z.ZodType        // Optional schema for the result
+  isRetryable?: boolean     // Failure-handling hint; does not repeat a failed call. Default: true
   handler: async (input, ctx) => result
 }
 ```
@@ -153,3 +157,7 @@ If a token is revoked (via **Regenerate token** in the dashboard):
 | `RAPID_TOKEN` | Connection token (`run_sandbox_…` or `run_live_…`) |
 | `RAPID_API_URL` | Override the API base URL (useful for local dev or self-hosted) |
 | `RAPID_WORKER_ID` | Stable worker identifier, e.g. Kubernetes pod name |
+
+## Development
+
+Run `npm ci`, `npm run lint`, `npm run build`, and `npm test -- --run` before opening a pull request. The protocol contract is in [docs/private-connection-protocol.md](docs/private-connection-protocol.md). Report security issues through the [private vulnerability form](https://github.com/rapidfolio/connection-sdk-node/security/advisories/new).

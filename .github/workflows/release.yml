@@ -1,9 +1,6 @@
 name: Release
 
 on:
-  # Support manually pushing a new release
-  workflow_dispatch: {}
-  # Trigger when a release or a pre-release is published
   release:
     types: [published]
 
@@ -24,17 +21,38 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 26
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Verify release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          test "$RELEASE_TAG" = "v$(node -p 'require("./package.json").version')"
+          node -e 'const version=require("./package.json").version; if (version.includes("-") !== (process.env.RELEASE_PRERELEASE === "true")) process.exit(1)'
+          npm install --global npm@^11.5.1
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Build
         run: npm run build
 
+      - name: Verify SDK version
+        run: node -e 'import("./dist/version.js").then(({ SDK_VERSION }) => { if (SDK_VERSION !== require("./package.json").version) process.exit(1) })'
+
       - name: Run Tests
-        run: npm run test
+        run: npm test -- --run
+
+      - name: Check runtime dependencies and package contents
+        run: |
+          npm audit --audit-level=moderate
+          npm pack --dry-run
 
       - name: Publish
         if: ${{ !github.event.release.prerelease }}
@@ -42,10 +60,4 @@ jobs:
 
       - name: Publish Pre-Release
         if: ${{ github.event.release.prerelease }}
-        run: |
-          # Strip leading "v" from tag. E.g. "v1.2.0-beta" -> "1.2.0-beta"
-          CLEAN_TAG=$(echo "${{ github.event.release.tag_name }}" | sed 's/^v//')
-          jq ".version=\"${CLEAN_TAG}\"" package.json > package.json.deploy
-          cp package.json.deploy package.json
-
-          npm publish --provenance --tag next --access=public
+        run: npm publish --provenance --tag next --access=public
