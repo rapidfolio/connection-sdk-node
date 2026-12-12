@@ -99,7 +99,7 @@ await connect(functions, {
   description: string       // Description used when selecting this function
   input: z.ZodType          // Zod schema; input is validated at runtime
   output?: z.ZodType        // Optional schema for the result
-  isRetryable?: boolean     // Legacy failure-handling metadata. Default: true
+  isRetryable?: boolean     // Failure-handling hint; does not repeat a failed call. Default: true
   handler: async (input, ctx) => result
 }
 ```

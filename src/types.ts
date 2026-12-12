@@ -66,7 +66,7 @@ export interface RegisterFunctionOptions<TInput extends z.ZodType> {
     output?: z.ZodType
     /** The function implementation. Receives validated input and invocation context. */
     handler: (args: z.infer<TInput>, ctx: InvocationContext) => Promise<unknown>
-    /** Legacy platform failure-handling metadata; does not guarantee retry behavior. */
+    /** Failure-handling hint; does not repeat a failed call. */
     isRetryable?: boolean
 }
 
