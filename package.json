@@ -17,6 +17,10 @@
     "connection"
   ],
   "main": "./dist/index.js",
+  "bin": {
+    "rapidfolio-private-bridge": "./dist/bridge/cli.js",
+    "rapidfolio-private-files": "./dist/files/cli.js"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -38,6 +42,7 @@
     "example": "tsx examples/runner.ts"
   },
   "dependencies": {
+    "yaml": "^2.8.1",
     "zod": ">=4"
   },
   "devDependencies": {

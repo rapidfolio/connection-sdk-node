@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Fictional loan API
+  version: '1'
+paths:
+  /loans/search:
+    post:
+      operationId: searchLoan
+      summary: Search the fictional loan API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customerNumber]
+              properties:
+                customerNumber: { type: string }
+      responses:
+        '200':
+          description: Loan search result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [loanNumber, status, customerNumber]
+                properties:
+                  loanNumber: { type: string }
+                  status: { type: string }
+                  customerNumber: { type: string }
+  /loans/{loanNumber}:
+    get:
+      operationId: getLoanByNumber
+      summary: Find one loan by its number
+      parameters:
+        - name: loanNumber
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Loan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [loanNumber, status, customerNumber]
+                properties:
+                  loanNumber: { type: string }
+                  status: { type: string }
+                  customerNumber: { type: string }

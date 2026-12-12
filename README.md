@@ -8,6 +8,12 @@ Node.js SDK for exposing functions from your internal systems to Rapidfolio proc
 npm install @rapidfolio/connection-sdk-node
 ```
 
+## Connect an internal HTTP API without writing handlers
+
+Use the [configured private HTTP bridge](examples/private-bridge/README.md) to expose approved GET and POST operations from an API inside your network. It includes a container image build, Docker Compose example, and Helm chart. The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes.
+
+The bridge can also import selected GET and POST actions from a local [OpenAPI spec](examples/private-bridge/README.md). For files delivered to a customer folder or SFTP sync, use the [file intake command](examples/private-files/README.md) to upload one file and start a configured procedure.
+
 ## Quick start
 
 1. Create a **Private Connection** in the Rapidfolio dashboard. A token is generated for you.
@@ -95,7 +101,7 @@ await connect(functions, {
 {
   description: string       // What the AI agent sees when deciding how to call this function
   input: z.ZodObject        // Zod schema; input is validated at runtime
-  isRetryable?: boolean     // Set to false for non-idempotent operations. Default: true
+  isRetryable?: boolean     // Legacy failure-handling metadata. Default: true
   handler: async (input, ctx) => result
 }
 ```

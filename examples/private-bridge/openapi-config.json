@@ -1,0 +1,14 @@
+{
+  "baseUrl": "http://loan-api:8081",
+  "auth": {
+    "header": "x-api-key",
+    "valueEnv": "LOAN_API_KEY"
+  },
+  "openapi": {
+    "specFile": "loan-api.yaml",
+    "operationIds": ["getLoanByNumber", "searchLoan"],
+    "effects": {
+      "searchLoan": "read"
+    }
+  }
+}

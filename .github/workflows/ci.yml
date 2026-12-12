@@ -18,7 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Lint
         run: npm run lint
@@ -27,4 +27,7 @@ jobs:
         run: npm run build
 
       - name: Test
-        run: npm run test
+        run: npm test -- --run
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate

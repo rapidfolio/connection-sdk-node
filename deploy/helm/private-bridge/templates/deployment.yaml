@@ -1,0 +1,82 @@
+{{- if has .Values.secrets.authEnv (list "BRIDGE_CONFIG_FILE" "RAPID_API_URL" "RAPID_TOKEN") }}
+{{- fail (printf "secrets.authEnv cannot use reserved name %s" .Values.secrets.authEnv) }}
+{{- end }}
+{{- range .Values.extraEnv }}
+{{- if has .name (list "BRIDGE_CONFIG_FILE" "RAPID_API_URL" "RAPID_TOKEN" $.Values.secrets.authEnv) }}
+{{- fail (printf "extraEnv cannot override %s" .name) }}
+{{- end }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-private-bridge
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-private-bridge
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-private-bridge
+    spec:
+      containers:
+        - name: bridge
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8080
+              name: health
+          env:
+            - name: BRIDGE_CONFIG_FILE
+              value: /config/config.json
+            - name: RAPID_API_URL
+              value: {{ .Values.rapidApiUrl | quote }}
+            - name: RAPID_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: {{ .Values.secrets.tokenKey }}
+            - name: {{ .Values.secrets.authEnv }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: {{ .Values.secrets.authKey }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: health
+          startupProbe:
+            httpGet:
+              path: /live
+              port: health
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ .Values.config.name }}
+            items:
+              - key: {{ .Values.config.key }}
+                path: config.json
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}

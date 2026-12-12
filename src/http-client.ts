@@ -48,6 +48,7 @@ export class RapidHttpClient {
         token: string,
         private readonly sdkVersion: string,
         private readonly workerId: string,
+        private readonly immutableContracts = false,
     ) {
         this.headers = {
             'Content-Type': 'application/json',
@@ -65,7 +66,12 @@ export class RapidHttpClient {
      * 5xx responses. Client errors (4xx) are thrown immediately.
      */
     async registerFunctions(functions: RegisteredFunctionDefinition[]): Promise<void> {
-        const body = JSON.stringify({ functions, sdkVersion: this.sdkVersion, workerId: this.workerId })
+        const body = JSON.stringify({
+            functions,
+            sdkVersion: this.sdkVersion,
+            workerId: this.workerId,
+            ...(this.immutableContracts ? { immutableContracts: true } : {}),
+        })
 
         for (let attempt = 1; attempt <= REGISTER_MAX_ATTEMPTS; attempt++) {
             let response: Response

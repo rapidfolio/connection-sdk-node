@@ -1,0 +1,6 @@
+apiVersion: v2
+name: private-bridge
+description: Rapidfolio private HTTP bridge
+type: application
+version: 0.1.0
+appVersion: "1.0.1"

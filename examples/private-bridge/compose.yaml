@@ -1,0 +1,24 @@
+services:
+  loan-api:
+    image: node:22-alpine
+    command: ["node", "/app/mock-loan-api.mjs"]
+    environment:
+      LOAN_API_KEY: ${LOAN_API_KEY:?Set LOAN_API_KEY}
+    volumes:
+      - ./mock-loan-api.mjs:/app/mock-loan-api.mjs:ro
+  bridge:
+    image: rapidfolio/private-bridge:local
+    build:
+      context: ../..
+      dockerfile: Dockerfile.bridge
+    restart: unless-stopped
+    environment:
+      BRIDGE_CONFIG_FILE: /config/config.json
+      RAPID_TOKEN: ${RAPID_TOKEN:?Set RAPID_TOKEN}
+      RAPID_API_URL: ${RAPID_API_URL:-https://run.rapidfolio.com}
+      LOAN_API_KEY: ${LOAN_API_KEY:?Set LOAN_API_KEY}
+    volumes:
+      - ${BRIDGE_CONFIG_SOURCE:-./config.json}:/config/config.json:ro
+      - ./loan-api.yaml:/config/loan-api.yaml:ro
+    depends_on:
+      - loan-api

@@ -1,0 +1,26 @@
+image:
+  repository: rapidfolio/private-bridge
+  tag: "1.0.1"
+  pullPolicy: IfNotPresent
+
+rapidApiUrl: https://run.rapidfolio.com
+extraEnv: []
+extraVolumeMounts: []
+extraVolumes: []
+
+config:
+  name: private-bridge-config
+  key: config.json
+
+secrets:
+  name: private-bridge-secrets
+  tokenKey: RAPID_TOKEN
+  authEnv: LOAN_API_KEY
+  authKey: LOAN_API_KEY
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
