@@ -8,7 +8,7 @@ Node.js SDK for exposing functions from your internal systems to Rapidfolio proc
 npm install @rapidfolio/connection-sdk-node
 ```
 
-The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes. For a configured internal HTTP API connection, use the separate Private Connection agent.
+The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes. For a configured internal HTTP API connection, use the separate Private Connection Bridge.
 
 ## Quick start
 
