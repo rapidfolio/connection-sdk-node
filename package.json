@@ -18,8 +18,7 @@
   ],
   "main": "./dist/index.js",
   "bin": {
-    "rapidfolio-private-bridge": "./dist/bridge/cli.js",
-    "rapidfolio-private-files": "./dist/files/cli.js"
+    "rapidfolio-private-bridge": "./dist/bridge/cli.js"
   },
   "types": "./dist/index.d.ts",
   "exports": {

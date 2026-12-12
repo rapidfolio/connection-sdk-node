@@ -12,7 +12,7 @@ npm install @rapidfolio/connection-sdk-node
 
 Use the [configured private HTTP bridge](examples/private-bridge/README.md) to expose approved GET and POST operations from an API inside your network. It includes a container image build, Docker Compose example, and Helm chart. The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes.
 
-The bridge can also import selected GET and POST actions from a local [OpenAPI spec](examples/private-bridge/README.md). For files delivered to a customer folder or SFTP sync, use the [file intake command](examples/private-files/README.md) to upload one file and start a configured procedure.
+The bridge can also import selected GET and POST actions from a local [OpenAPI spec](examples/private-bridge/README.md).
 
 ## Quick start
 

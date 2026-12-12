@@ -1,8 +1,0 @@
-{
-  "apiBaseUrl": "https://api.rapidfolio.com",
-  "apiKeyEnv": "RAPID_WORKSPACE_API_KEY",
-  "procedureId": "replace_with_procedure_id",
-  "environment": "sandbox",
-  "inputName": "applicationForm",
-  "documentType": "APPLICATION"
-}
