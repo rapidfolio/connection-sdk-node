@@ -1,3 +1,5 @@
+import { getEventListeners } from 'node:events'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
@@ -205,6 +207,26 @@ describe('Connection.register()', () => {
 // ===== stop() =====
 
 describe('Connection.stop()', () => {
+    it('removes abort listeners after repeated idle polls', async () => {
+        vi.useFakeTimers()
+        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ success: true })))
+        fetchMock.mockImplementation(() =>
+            Promise.resolve(new Response(JSON.stringify({ invocations: [] }))),
+        )
+
+        const conn = makeConnection({ retryDelayMs: 10 })
+        try {
+            await conn.start()
+            const controller: unknown = Reflect.get(conn, 'pollAbort')
+            if (!(controller instanceof AbortController)) throw new Error('Expected poll controller')
+            await vi.advanceTimersByTimeAsync(35)
+            expect(getEventListeners(controller.signal, 'abort')).toHaveLength(1)
+        } finally {
+            await conn.stop()
+            vi.useRealTimers()
+        }
+    })
+
     it('stops polling after stop() is called', async () => {
         fetchMock
             .mockResolvedValueOnce(

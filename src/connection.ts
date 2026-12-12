@@ -295,7 +295,10 @@ export class Connection {
                 resolve()
                 return
             }
-            const timer = setTimeout(resolve, ms)
+            const timer = setTimeout(() => {
+                this.pollAbort.signal.removeEventListener('abort', onAbort)
+                resolve()
+            }, ms)
             const onAbort = () => { clearTimeout(timer); resolve() }
             this.pollAbort.signal.addEventListener('abort', onAbort, { once: true })
         })
