@@ -58,13 +58,7 @@ export class RapidHttpClient {
         }
     }
 
-    /**
-     * Registers function definitions with the platform so the AI agent knows
-     * what functions are available and what arguments they accept.
-     *
-     * Retries up to {@link REGISTER_MAX_ATTEMPTS} times on network errors or
-     * 5xx responses. Client errors (4xx) are thrown immediately.
-     */
+    /** Retry transient registration failures up to {@link REGISTER_MAX_ATTEMPTS} times. */
     async registerFunctions(functions: RegisteredFunctionDefinition[]): Promise<void> {
         const body = JSON.stringify({
             functions,

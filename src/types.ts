@@ -58,7 +58,7 @@ export interface ResultPayload {
 
 /** Options passed to {@link Connection.register}. */
 export interface RegisterFunctionOptions<TInput extends z.ZodType> {
-    /** Human-readable description shown to the AI agent. */
+    /** Human-readable description used when selecting this function. */
     description: string
     /** Zod schema that validates incoming arguments. */
     input: TInput
