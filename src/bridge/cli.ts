@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { createServer } from 'node:http'
 
+import { z } from 'zod'
+
 import { createBridge } from './create-bridge.js'
 import { loadBridgeConfig } from './load-config.js'
 
@@ -12,6 +14,8 @@ const bridge = createBridge(config)
 if (process.argv.includes('--check')) {
     console.info(`Configuration valid: ${config.operations.map((operation) => operation.name).join(', ')}`)
 } else {
+    const healthPort = z.coerce.number().int().min(1).max(65_535)
+        .parse(process.env.BRIDGE_HEALTH_PORT ?? '8080')
     const server = createServer((request, response) => {
         if (request.url === '/live') {
             response.statusCode = bridge.isRunning ? 200 : 503
@@ -23,7 +27,7 @@ if (process.argv.includes('--check')) {
             response.writeHead(404).end()
         }
     })
-    server.listen(8080)
+    server.listen(healthPort)
     await bridge.start()
 
     let stopping = false

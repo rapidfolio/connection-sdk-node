@@ -109,8 +109,7 @@ describe('local OpenAPI import', () => {
     })
 
     it('rejects a cyclic local reference', async () => {
-        const cyclic = spec.replace("$ref: '#/components/schemas/Loan'", "$ref: '#/components/schemas/Loan'")
-            .replace('type: object\n      required:', "$ref: '#/components/schemas/Loan'\n      required:")
+        const cyclic = spec.replace('type: object\n      required:', "$ref: '#/components/schemas/Loan'\n      required:")
         await expect(loadBridgeConfig(await fixture(cyclic, ['getLoan'])))
             .rejects.toThrow('cyclic OpenAPI reference')
     })
