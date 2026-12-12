@@ -17,9 +17,6 @@
     "connection"
   ],
   "main": "./dist/index.js",
-  "bin": {
-    "rapidfolio-private-bridge": "./dist/bridge/cli.js"
-  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -31,17 +28,18 @@
     "node": ">=22"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs/private-connection-protocol.md"
   ],
   "scripts": {
     "build": "rm -rf dist && tsc",
+    "prepare": "npm run build",
     "dev": "tsc -w",
     "test": "vitest",
     "lint": "eslint 'src/**/*.ts'",
     "example": "tsx examples/runner.ts"
   },
   "dependencies": {
-    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

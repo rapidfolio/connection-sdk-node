@@ -8,11 +8,7 @@ Node.js SDK for exposing functions from your internal systems to Rapidfolio proc
 npm install @rapidfolio/connection-sdk-node
 ```
 
-## Connect an internal HTTP API without writing handlers
-
-Use the [configured private HTTP bridge](examples/private-bridge/README.md) to expose approved GET and POST operations from an API inside your network. It includes a container image build, Docker Compose example, and Helm chart. The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes.
-
-The bridge can also import selected GET and POST actions from a local [OpenAPI spec](examples/private-bridge/README.md).
+The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes. For a configured internal HTTP API connection, use the separate Private Connection agent.
 
 ## Quick start
 

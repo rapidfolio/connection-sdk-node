@@ -34,21 +34,3 @@ jobs:
 
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
-
-  container:
-    name: Build bridge container
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Build image
-        run: docker build -f Dockerfile.bridge -t rapidfolio-private-bridge:ci .
-
-      - name: Validate packaged CLI
-        run: |
-          docker run --rm \
-            -e RAPID_TOKEN=run_sandbox_test \
-            -e LOAN_API_KEY=test-upstream-key \
-            -e BRIDGE_CONFIG_FILE=/config/config.json \
-            -v "${{ github.workspace }}/examples/private-bridge/config.json:/config/config.json:ro" \
-            rapidfolio-private-bridge:ci node dist/bridge/cli.js --check
