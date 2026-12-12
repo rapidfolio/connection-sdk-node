@@ -1,6 +1,6 @@
 services:
   loan-api:
-    image: node:22-alpine
+    image: node:26-alpine
     command: ["node", "/app/mock-loan-api.mjs"]
     environment:
       LOAN_API_KEY: ${LOAN_API_KEY:?Set LOAN_API_KEY}
