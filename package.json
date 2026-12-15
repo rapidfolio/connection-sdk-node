@@ -1,6 +1,6 @@
 {
   "name": "@rapidfolio/connection-sdk-node",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Node.js SDK for exposing internal functions to Rapidfolio procedures via private connections",
   "type": "module",
   "license": "Apache-2.0",
