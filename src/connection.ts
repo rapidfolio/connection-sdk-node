@@ -79,11 +79,21 @@ export class Connection {
 
     constructor(options: ConnectionOptions = {}) {
         this.token = options.token
-        this.baseUrl = (
-            options.baseUrl ??
-            process.env.RAPID_API_URL ??
-            DEFAULT_BASE_URL
-        ).replace(/\/$/, '')
+        let baseUrl: URL
+        try {
+            baseUrl = new URL(options.baseUrl ?? process.env.RAPID_API_URL ?? DEFAULT_BASE_URL)
+        } catch {
+            throw new Error('Runner URL must be an absolute HTTP(S) URL')
+        }
+        if (baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash) {
+            throw new Error('Runner URL must not contain credentials, query, or fragment')
+        }
+        const isLocalHttp = baseUrl.protocol === 'http:' &&
+            ['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)
+        if (baseUrl.protocol !== 'https:' && !isLocalHttp) {
+            throw new Error('Runner URL must use HTTPS outside local testing')
+        }
+        this.baseUrl = baseUrl.href.replace(/\/$/, '')
         this.retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS
         this.maxConcurrency = options.maxConcurrency ?? DEFAULT_MAX_CONCURRENCY
         this.workerId = options.workerId ?? process.env.RAPID_WORKER_ID ?? randomUUID()

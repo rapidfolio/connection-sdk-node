@@ -42,6 +42,17 @@ describe('Connection constructor', () => {
     it('accepts token option', () => {
         expect(() => new Connection({ token: SANDBOX_TOKEN })).not.toThrow()
     })
+
+    it('requires HTTPS outside local testing', () => {
+        expect(() => makeConnection({ baseUrl: 'http://runner.example.com' })).toThrow('HTTPS')
+        expect(() => makeConnection({ baseUrl: 'https://user:pass@runner.example.com' })).toThrow('credentials')
+        expect(() => makeConnection({ baseUrl: 'https://runner.example.com/?token=x' })).toThrow('query')
+        expect(() => makeConnection({ baseUrl: 'runner.example.com' })).toThrow('absolute HTTP(S) URL')
+        expect(() => makeConnection({ baseUrl: 'https://runner.example.com/path' })).not.toThrow()
+        expect(() => makeConnection({ baseUrl: 'http://localhost:3002' })).not.toThrow()
+        expect(() => makeConnection({ baseUrl: 'http://127.0.0.1:3002' })).not.toThrow()
+        expect(() => makeConnection({ baseUrl: 'http://[::1]:3002' })).not.toThrow()
+    })
 })
 
 // ===== start() — token resolution =====
@@ -103,6 +114,17 @@ describe('Connection.start() — token resolution', () => {
         expect(body.functions).toHaveLength(1)
         expect(body.functions[0].name).toBe('myFunc')
         expect(body.sdkVersion).toBeDefined()
+    })
+
+    it('preserves an HTTPS runner path prefix', async () => {
+        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ success: true })))
+        fetchMock.mockResolvedValue(new Response(JSON.stringify({ invocations: [] })))
+        const conn = makeConnection({ baseUrl: 'https://runner.example.com/runner/' })
+
+        await conn.start()
+        await conn.stop()
+
+        expect(fetchMock.mock.calls[0][0]).toBe('https://runner.example.com/runner/v1/connect/register')
     })
 
     it('throws immediately on 4xx registration error (no retry)', async () => {

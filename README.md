@@ -10,6 +10,8 @@ npm install @rapidfolio/connection-sdk-node
 
 The [wire protocol](docs/private-connection-protocol.md) is documented for other languages and runtimes. For a configured internal HTTP API connection, use the separate Private Connection Bridge.
 
+The SDK requires HTTPS for the Rapidfolio runner, except for loopback URLs used in local testing. It verifies server certificates using Node.js defaults; set `NODE_EXTRA_CA_CERTS` before starting the process if your network uses a private CA. Requests do not follow redirects. For local Docker or Kubernetes testing over HTTP, forward the runner port to loopback.
+
 ## Quick start
 
 1. Create a **Private Connection** in the Rapidfolio dashboard. A token is generated for you.

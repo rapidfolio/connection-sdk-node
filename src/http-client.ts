@@ -74,6 +74,7 @@ export class RapidHttpClient {
                     method: 'POST',
                     headers: this.headers,
                     body,
+                    redirect: 'error',
                     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
                 })
             } catch {
@@ -109,6 +110,7 @@ export class RapidHttpClient {
         const url = `${this.baseUrl}/v1/connect/poll?limit=${Math.min(Math.max(1, limit), 10)}`
         const response = await fetch(url, {
             headers: this.headers,
+            redirect: 'error',
             signal: AbortSignal.any(signals),
         })
 
@@ -139,6 +141,7 @@ export class RapidHttpClient {
                     method: 'POST',
                     headers: this.headers,
                     body,
+                    redirect: 'error',
                     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
                 })
                 if (response.ok) return true
@@ -169,6 +172,7 @@ export class RapidHttpClient {
             method: 'POST',
             headers: this.headers,
             body: JSON.stringify({ invocationId }),
+            redirect: 'error',
             signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         })
     }
