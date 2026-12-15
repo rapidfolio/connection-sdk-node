@@ -85,7 +85,7 @@ env:
 ```typescript
 await connect(functions, {
   token?: string          // Default: RAPID_TOKEN env var
-  baseUrl?: string        // Default: RAPID_API_URL env var or https://run.rapidfolio.com
+  baseUrl?: string        // Default: RAPID_API_URL env var or https://api.rapidfolio.com
   retryDelayMs?: number   // Delay before re-polling after an idle or error cycle. Default: 3000
   maxConcurrency?: number // Max concurrent handler invocations. Default: 10
   immutableContracts?: boolean // Reject changes to registered function contracts. Default: false

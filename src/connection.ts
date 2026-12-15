@@ -22,7 +22,7 @@ const FUNCTION_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*$/
 const DEFAULT_RETRY_DELAY_MS = 3_000
 const DEFAULT_MAX_CONCURRENCY = 10
 const MAX_BACKOFF_MS = 60_000
-const DEFAULT_BASE_URL = 'https://run.rapidfolio.com'
+const DEFAULT_BASE_URL = 'https://api.rapidfolio.com'
 const SANDBOX_TOKEN_PREFIX = 'run_sandbox_'
 const LIVE_TOKEN_PREFIX = 'run_live_'
 
@@ -32,7 +32,7 @@ export interface ConnectionOptions {
      * If omitted, reads from the `RAPID_TOKEN` environment variable.
      */
     token?: string
-    /** Override the API base URL. Default: `RAPID_API_URL` env var or `https://run.rapidfolio.com` */
+    /** Override the API base URL. Default: `RAPID_API_URL` env var or `https://api.rapidfolio.com` */
     baseUrl?: string
     /** Delay before re-polling after an idle or error cycle, in milliseconds. Default: 3000 */
     retryDelayMs?: number
