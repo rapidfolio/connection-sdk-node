@@ -22,7 +22,7 @@ const FUNCTION_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*$/
 const DEFAULT_RETRY_DELAY_MS = 3_000
 const DEFAULT_MAX_CONCURRENCY = 10
 const MAX_BACKOFF_MS = 60_000
-const DEFAULT_BASE_URL = 'https://run.rapidfolio.com'
+const DEFAULT_BASE_URL = 'https://api.rapidfolio.com'
 const SANDBOX_TOKEN_PREFIX = 'run_sandbox_'
 const LIVE_TOKEN_PREFIX = 'run_live_'
 
@@ -32,7 +32,7 @@ export interface ConnectionOptions {
      * If omitted, reads from the `RAPID_TOKEN` environment variable.
      */
     token?: string
-    /** Override the API base URL. Default: `RAPID_API_URL` env var or `https://run.rapidfolio.com` */
+    /** Override the API base URL. Default: `RAPID_API_URL` env var or `https://api.rapidfolio.com` */
     baseUrl?: string
     /** Delay before re-polling after an idle or error cycle, in milliseconds. Default: 3000 */
     retryDelayMs?: number
@@ -79,11 +79,21 @@ export class Connection {
 
     constructor(options: ConnectionOptions = {}) {
         this.token = options.token
-        this.baseUrl = (
-            options.baseUrl ??
-            process.env.RAPID_API_URL ??
-            DEFAULT_BASE_URL
-        ).replace(/\/$/, '')
+        let baseUrl: URL
+        try {
+            baseUrl = new URL(options.baseUrl ?? process.env.RAPID_API_URL ?? DEFAULT_BASE_URL)
+        } catch {
+            throw new Error('Runner URL must be an absolute HTTP(S) URL')
+        }
+        if (baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash) {
+            throw new Error('Runner URL must not contain credentials, query, or fragment')
+        }
+        const isLocalHttp = baseUrl.protocol === 'http:' &&
+            ['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)
+        if (baseUrl.protocol !== 'https:' && !isLocalHttp) {
+            throw new Error('Runner URL must use HTTPS outside local testing')
+        }
+        this.baseUrl = baseUrl.href.replace(/\/$/, '')
         this.retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS
         this.maxConcurrency = options.maxConcurrency ?? DEFAULT_MAX_CONCURRENCY
         this.workerId = options.workerId ?? process.env.RAPID_WORKER_ID ?? randomUUID()
